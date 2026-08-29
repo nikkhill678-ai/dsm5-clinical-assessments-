@@ -1,0 +1,1735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DSM-5-TR Clinical Assessment Battery</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <style>
+    @media print {
+      .no-print { display: none !important; }
+      .print-only { display: block !important; }
+      body { background-color: #fff; color: #000; }
+      .shadow-md, .shadow-sm, .shadow-lg { box-shadow: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col font-sans">
+
+  <header class="bg-slate-900 text-white sticky top-0 z-40 shadow-md no-print border-b border-slate-700">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <div class="p-2 bg-blue-600 rounded-lg text-white">
+          <i class="ph-bold ph-stethoscope text-2xl"></i>
+        </div>
+        <div>
+          <h1 class="text-lg font-bold tracking-tight">DSM-5-TR Clinical Assessment Suite</h1>
+          <p class="text-xs text-slate-400">Standardized Psychiatric Rating Battery & Emerging Measures</p>
+        </div>
+      </div>
+      <div class="flex items-center space-x-2">
+        <button onclick="window.print()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 rounded-md text-xs font-medium flex items-center space-x-1.5 transition">
+          <i class="ph-bold ph-printer"></i>
+          <span>Print / Export PDF</span>
+        </button>
+        <button onclick="resetCurrentForm()" class="px-3 py-1.5 bg-red-950/40 hover:bg-red-900/60 text-red-300 border border-red-800/60 rounded-md text-xs font-medium flex items-center space-x-1.5 transition">
+          <i class="ph-bold ph-arrow-counter-clockwise"></i>
+          <span>Reset Form</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <section class="bg-white border-b border-slate-200 shadow-sm py-3 px-4 sm:px-6 no-print">
+    <div class="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+      <div>
+        <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Patient Name / ID</label>
+        <input type="text" id="patientName" placeholder="e.g. PT-94021" class="w-full text-sm px-3 py-1.5 bg-slate-50 border border-slate-300 rounded focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Age / Sex</label>
+        <input type="text" id="patientAge" placeholder="e.g. 34 / Female" class="w-full text-sm px-3 py-1.5 bg-slate-50 border border-slate-300 rounded focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Assessment Date</label>
+        <input type="date" id="evalDate" class="w-full text-sm px-3 py-1.5 bg-slate-50 border border-slate-300 rounded focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Clinician</label>
+        <input type="text" id="clinicianName" placeholder="e.g. Dr. A. Sharma" class="w-full text-sm px-3 py-1.5 bg-slate-50 border border-slate-300 rounded focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Informant (if applicable)</label>
+        <input type="text" id="informantName" placeholder="Name / Relation" class="w-full text-sm px-3 py-1.5 bg-slate-50 border border-slate-300 rounded focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+      </div>
+    </div>
+  </section>
+
+  <div class="hidden print-only p-6 border-b border-slate-300 mb-6">
+    <div class="flex justify-between items-start">
+      <div>
+        <h1 class="text-2xl font-bold text-slate-900">DSM-5-TR Assessment Report</h1>
+        <p class="text-sm text-slate-600" id="printInstrumentTitle">Clinical Evaluation Record</p>
+      </div>
+      <div class="text-right text-xs text-slate-500 space-y-1">
+        <p><strong>Date:</strong> <span id="printDate"></span></p>
+        <p><strong>Patient:</strong> <span id="printPt"></span></p>
+        <p><strong>Clinician:</strong> <span id="printClin"></span></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-6 flex-1 flex flex-col md:flex-row gap-6 w-full">
+
+    <aside class="w-full md:w-80 flex-shrink-0 no-print space-y-4">
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4">
+        <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-2">Search Instruments</label>
+        <div class="relative">
+          <i class="ph ph-magnifying-glass absolute left-3 top-2.5 text-slate-400"></i>
+          <input type="text" id="scaleSearch" oninput="filterScales()" placeholder="Filter by name, trait, domain..." class="w-full pl-9 pr-3 py-1.5 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden flex flex-col max-h-[75vh]">
+        <div class="p-3 bg-slate-100 border-b border-slate-200 flex justify-between items-center">
+          <span class="text-xs font-bold text-slate-700 uppercase tracking-wider">Available Batteries (26)</span>
+          <span id="scaleCountBadge" class="text-xs px-2 py-0.5 bg-blue-100 text-blue-800 rounded-full font-semibold">26</span>
+        </div>
+        <div id="scaleListContainer" class="divide-y divide-slate-100 overflow-y-auto flex-1">
+          </div>
+      </div>
+    </aside>
+
+    <main class="flex-1 bg-white rounded-xl shadow-sm border border-slate-200 p-6 sm:p-8 flex flex-col justify-between">
+      <div id="instrumentContainer">
+        </div>
+
+      <div id="resultsPanel" class="mt-8 pt-6 border-t-2 border-dashed border-slate-200">
+        </div>
+    </main>
+  </div>
+
+  <footer class="bg-slate-900 text-slate-400 text-xs py-4 px-6 border-t border-slate-800 text-center no-print">
+    <p>For research and clinical evaluation only. Scales adapted from DSM-5-TR, APA, PROMIS, NIDA, and original authors. Not the sole basis for clinical diagnosis.</p>
+  </footer>
+
+  <script>
+    // --- Scale Database Definition (Exact questions, weights, thresholds from PDF) ---
+    const SCALES = [
+      {
+        id: "dsm5_level1",
+        category: "Cross-Cutting",
+        title: "DSM-5-TR Level 1 Cross-Cutting Symptom Measure (Adult)",
+        subtitle: "Self- or Informant-rated 23-item general screening across 13 psychiatric domains",
+        timeframe: "Past 2 WEEKS",
+        options: [
+          { label: "None / Not at all (0)", value: 0 },
+          { label: "Slight / Rare, < 1-2 days (1)", value: 1 },
+          { label: "Mild / Several days (2)", value: 2 },
+          { label: "Moderate / > half the days (3)", value: 3 },
+          { label: "Severe / Nearly every day (4)", value: 4 }
+        ],
+        sections: [
+          { domain: "I. Depression", threshold: 2, items: [
+            { id: "l1_1", text: "1. Little interest or pleasure in doing things?" },
+            { id: "l1_2", text: "2. Feeling down, depressed, or hopeless?" }
+          ]},
+          { domain: "II. Anger", threshold: 2, items: [
+            { id: "l1_3", text: "3. Feeling more irritated, grouchy, or angry than usual?" }
+          ]},
+          { domain: "III. Mania", threshold: 2, items: [
+            { id: "l1_4", text: "4. Sleeping less than usual, but still have a lot of energy?" },
+            { id: "l1_5", text: "5. Starting lots more projects than usual or doing more risky things than usual?" }
+          ]},
+          { domain: "IV. Anxiety", threshold: 2, items: [
+            { id: "l1_6", text: "6. Feeling nervous, anxious, frightened, worried, or on edge?" },
+            { id: "l1_7", text: "7. Feeling panic or being frightened?" },
+            { id: "l1_8", text: "8. Avoiding situations that make you anxious?" }
+          ]},
+          { domain: "V. Somatic Symptoms", threshold: 2, items: [
+            { id: "l1_9", text: "9. Unexplained aches and pains (e.g., head, back, joints, abdomen, legs)?" },
+            { id: "l1_10", text: "10. Feeling that your illnesses are not being taken seriously enough?" }
+          ]},
+          { domain: "VI. Suicidal Ideation", threshold: 1, items: [
+            { id: "l1_11", text: "11. Thoughts of actually hurting yourself?" }
+          ]},
+          { domain: "VII. Psychosis", threshold: 1, items: [
+            { id: "l1_12", text: "12. Hearing things other people couldn't hear, such as voices even when no one was around?" },
+            { id: "l1_13", text: "13. Feeling that someone could hear your thoughts, or that you could hear what another person was thinking?" }
+          ]},
+          { domain: "VIII. Sleep Problems", threshold: 2, items: [
+            { id: "l1_14", text: "14. Problems with sleep that affected your sleep quality over all?" }
+          ]},
+          { domain: "IX. Memory", threshold: 2, items: [
+            { id: "l1_15", text: "15. Problems with memory (e.g., learning new information) or with location (e.g., finding your way home)?" }
+          ]},
+          { domain: "X. Repetitive Thoughts & Behaviors", threshold: 2, items: [
+            { id: "l1_16", text: "16. Unpleasant thoughts, urges, or images that repeatedly enter your mind?" },
+            { id: "l1_17", text: "17. Feeling driven to perform certain behaviors or mental acts over and over again?" }
+          ]},
+          { domain: "XI. Dissociation", threshold: 2, items: [
+            { id: "l1_18", text: "18. Feeling detached or distant from yourself, your body, your physical surroundings, or your memories?" }
+          ]},
+          { domain: "XII. Personality Functioning", threshold: 2, items: [
+            { id: "l1_19", text: "19. Not knowing who you really are or what you want out of life?" },
+            { id: "l1_20", text: "20. Not feeling close to other people or enjoying your relationships with them?" }
+          ]},
+          { domain: "XIII. Substance Use", threshold: 1, items: [
+            { id: "l1_21", text: "21. Drinking at least 4 drinks of any kind of alcohol in a single day?" },
+            { id: "l1_22", text: "22. Smoking any cigarettes, a cigar, or pipe, or using snuff or chewing tobacco?" },
+            { id: "l1_23", text: "23. Using medicines on your own without prescription, or illicit substances (painkillers, stimulants, sedatives, marijuana, cocaine, etc.)?" }
+          ]}
+        ],
+        type: "domain_max"
+      },
+      {
+        id: "phq9_depr",
+        category: "Depression",
+        title: "Severity Measure for Depression - Adult (Adapted from PHQ-9)",
+        subtitle: "9-item depressive symptom severity assessment",
+        timeframe: "Past 7 DAYS",
+        options: [
+          { label: "Not at all (0)", value: 0 },
+          { label: "Several days (1)", value: 1 },
+          { label: "More than half the days (2)", value: 2 },
+          { label: "Nearly every day (3)", value: 3 }
+        ],
+        items: [
+          "1. Little interest or pleasure in doing things",
+          "2. Feeling down, depressed, or hopeless",
+          "3. Trouble falling or staying asleep, or sleeping too much",
+          "4. Feeling tired or having little energy",
+          "5. Poor appetite or overeating",
+          "6. Feeling bad about yourself - or that you are a failure or have let yourself or your family down",
+          "7. Trouble concentrating on things, such as reading the newspaper or watching television",
+          "8. Moving or speaking so slowly that other people could have noticed? Or the opposite - being fidgety/restless",
+          "9. Thoughts that you would be better off dead or of hurting yourself in some way"
+        ],
+        scoring: {
+          prorateMaxMissing: 2,
+          cutoffs: [
+            { max: 4, label: "None (0-4)", color: "text-emerald-700 bg-emerald-50 border-emerald-300" },
+            { max: 9, label: "Mild depression (5-9)", color: "text-blue-700 bg-blue-50 border-blue-300" },
+            { max: 14, label: "Moderate depression (10-14)", color: "text-amber-700 bg-amber-50 border-amber-300" },
+            { max: 19, label: "Moderately severe depression (15-19)", color: "text-orange-700 bg-orange-50 border-orange-300" },
+            { max: 27, label: "Severe depression (20-27)", color: "text-red-700 bg-red-50 border-red-300" }
+          ]
+        },
+        type: "standard_sum"
+      },
+      {
+        id: "promis_depr",
+        category: "Depression",
+        title: "LEVEL 2 - Depression - Adult (PROMIS Short Form 8b)",
+        subtitle: "8-item pure depression domain assessment",
+        timeframe: "Past 7 DAYS",
+        options: [
+          { label: "Never (1)", value: 1 },
+          { label: "Rarely (2)", value: 2 },
+          { label: "Sometimes (3)", value: 3 },
+          { label: "Often (4)", value: 4 },
+          { label: "Always (5)", value: 5 }
+        ],
+        items: [
+          "1. I felt worthless.",
+          "2. I felt that I had nothing to look forward to.",
+          "3. I felt helpless.",
+          "4. I felt sad.",
+          "5. I felt like a failure.",
+          "6. I felt depressed.",
+          "7. I felt unhappy.",
+          "8. I felt hopeless."
+        ],
+        tTable: {
+          8: 37.1, 9: 43.3, 10: 46.2, 11: 48.2, 12: 49.8, 13: 51.2, 14: 52.3, 15: 53.4,
+          16: 54.3, 17: 55.3, 18: 56.2, 19: 57.1, 20: 57.9, 21: 58.8, 22: 59.7, 23: 60.7,
+          24: 61.6, 25: 62.5, 26: 63.5, 27: 64.4, 28: 65.4, 29: 66.4, 30: 67.4, 31: 68.3,
+          32: 69.3, 33: 70.4, 34: 71.4, 35: 72.5, 36: 73.6, 37: 74.8, 38: 76.2, 39: 77.9, 40: 81.1
+        },
+        type: "promis"
+      },
+      {
+        id: "promis_anx",
+        category: "Anxiety",
+        title: "LEVEL 2 - Anxiety - Adult (PROMIS Short Form 7a)",
+        subtitle: "7-item pure anxiety domain assessment",
+        timeframe: "Past 7 DAYS",
+        options: [
+          { label: "Never (1)", value: 1 },
+          { label: "Rarely (2)", value: 2 },
+          { label: "Sometimes (3)", value: 3 },
+          { label: "Often (4)", value: 4 },
+          { label: "Always (5)", value: 5 }
+        ],
+        items: [
+          "1. I felt fearful.",
+          "2. I felt anxious.",
+          "3. I felt worried.",
+          "4. I found it hard to focus on anything other than my anxiety.",
+          "5. I felt nervous.",
+          "6. I felt uneasy.",
+          "7. I felt tense."
+        ],
+        tTable: {
+          7: 36.3, 8: 42.1, 9: 44.7, 10: 46.7, 11: 48.4, 12: 49.9, 13: 51.3, 14: 52.6,
+          15: 53.8, 16: 55.1, 17: 56.3, 18: 57.6, 19: 58.8, 20: 60.0, 21: 61.3, 22: 62.6,
+          23: 63.8, 24: 65.1, 25: 66.4, 26: 67.7, 27: 68.9, 28: 70.2, 29: 71.5, 30: 72.9,
+          31: 74.3, 32: 75.8, 33: 77.4, 34: 79.5, 35: 82.7
+        },
+        type: "promis"
+      },
+      {
+        id: "promis_anger",
+        category: "Anger",
+        title: "LEVEL 2 - Anger - Adult (PROMIS Short Form 5a)",
+        subtitle: "5-item pure anger domain assessment",
+        timeframe: "Past 7 DAYS",
+        options: [
+          { label: "Never (1)", value: 1 },
+          { label: "Rarely (2)", value: 2 },
+          { label: "Sometimes (3)", value: 3 },
+          { label: "Often (4)", value: 4 },
+          { label: "Always (5)", value: 5 }
+        ],
+        items: [
+          "1. I was irritated more than people knew.",
+          "2. I felt angry.",
+          "3. I felt like I was ready to explode.",
+          "4. I was grouchy.",
+          "5. I felt annoyed."
+        ],
+        tTable: {
+          5: 32.9, 6: 38.1, 7: 41.3, 8: 44.0, 9: 46.3, 10: 48.4, 11: 50.5, 12: 52.6,
+          13: 54.7, 14: 56.7, 15: 58.8, 16: 60.8, 17: 62.9, 18: 65.0, 19: 67.2, 20: 69.4,
+          21: 71.7, 22: 74.1, 23: 76.8, 24: 79.7, 25: 83.3
+        },
+        type: "promis"
+      },
+      {
+        id: "promis_sleep",
+        category: "Sleep",
+        title: "LEVEL 2 - Sleep Disturbance - Adult (PROMIS Sleep Disturbance 8b)",
+        subtitle: "8-item sleep quality and disruption inventory",
+        timeframe: "Past 7 DAYS",
+        customOptions: true,
+        items: [
+          { q: "1. My sleep was restless.", opts: [{l:"Not at all (1)", v:1},{l:"A little bit (2)", v:2},{l:"Somewhat (3)", v:3},{l:"Quite a bit (4)", v:4},{l:"Very much (5)", v:5}] },
+          { q: "2. I was satisfied with my sleep.", opts: [{l:"Not at all (5)", v:5},{l:"A little bit (4)", v:4},{l:"Somewhat (3)", v:3},{l:"Quite a bit (2)", v:2},{l:"Very much (1)", v:1}] },
+          { q: "3. My sleep was refreshing.", opts: [{l:"Not at all (5)", v:5},{l:"A little bit (4)", v:4},{l:"Somewhat (3)", v:3},{l:"Quite a bit (2)", v:2},{l:"Very much (1)", v:1}] },
+          { q: "4. I had difficulty falling asleep.", opts: [{l:"Not at all (1)", v:1},{l:"A little bit (2)", v:2},{l:"Somewhat (3)", v:3},{l:"Quite a bit (4)", v:4},{l:"Very much (5)", v:5}] },
+          { q: "5. I had trouble staying asleep.", opts: [{l:"Never (1)", v:1},{l:"Rarely (2)", v:2},{l:"Sometimes (3)", v:3},{l:"Often (4)", v:4},{l:"Always (5)", v:5}] },
+          { q: "6. I had trouble sleeping.", opts: [{l:"Never (1)", v:1},{l:"Rarely (2)", v:2},{l:"Sometimes (3)", v:3},{l:"Often (4)", v:4},{l:"Always (5)", v:5}] },
+          { q: "7. I got enough sleep.", opts: [{l:"Never (5)", v:5},{l:"Rarely (4)", v:4},{l:"Sometimes (3)", v:3},{l:"Often (2)", v:2},{l:"Always (1)", v:1}] },
+          { q: "8. My sleep quality was...", opts: [{l:"Very poor (5)", v:5},{l:"Poor (4)", v:4},{l:"Fair (3)", v:3},{l:"Good (2)", v:2},{l:"Very good (1)", v:1}] }
+        ],
+        tTable: {
+          8: 28.9, 9: 33.1, 10: 35.9, 11: 38.0, 12: 39.8, 13: 41.4, 14: 42.9, 15: 44.2,
+          16: 45.5, 17: 46.7, 18: 47.9, 19: 49.0, 20: 50.1, 21: 51.2, 22: 52.2, 23: 53.3,
+          24: 54.3, 25: 55.3, 26: 56.3, 27: 57.3, 28: 58.3, 29: 59.4, 30: 60.4, 31: 61.5,
+          32: 62.6, 33: 63.7, 34: 64.9, 35: 66.1, 36: 67.5, 37: 69.0, 38: 70.8, 39: 73.0, 40: 76.5
+        },
+        type: "promis_custom"
+      },
+      {
+        id: "asrm_mania",
+        category: "Mania / Bipolar",
+        title: "LEVEL 2 - Mania - Adult (Altman Self-Rating Mania Scale / ASRM)",
+        subtitle: "5-item clinical mania and hypomania scale",
+        timeframe: "Past WEEK",
+        customQuestions: [
+          {
+            title: "Question 1: Mood & Cheerfulness",
+            options: [
+              { l: "0 - I do not feel happier or more cheerful than usual.", v: 0 },
+              { l: "1 - I occasionally feel happier or more cheerful than usual.", v: 1 },
+              { l: "2 - I often feel happier or more cheerful than usual.", v: 2 },
+              { l: "3 - I feel happier or more cheerful than usual most of the time.", v: 3 },
+              { l: "4 - I feel happier or more cheerful than usual all of the time.", v: 4 }
+            ]
+          },
+          {
+            title: "Question 2: Self-Confidence",
+            options: [
+              { l: "0 - I do not feel more self-confident than usual.", v: 0 },
+              { l: "1 - I occasionally feel more self-confident than usual.", v: 1 },
+              { l: "2 - I often feel more self-confident than usual.", v: 2 },
+              { l: "3 - I frequently feel more self-confident than usual.", v: 3 },
+              { l: "4 - I feel extremely self-confident all of the time.", v: 4 }
+            ]
+          },
+          {
+            title: "Question 3: Sleep Need",
+            options: [
+              { l: "0 - I do not need less sleep than usual.", v: 0 },
+              { l: "1 - I occasionally need less sleep than usual.", v: 1 },
+              { l: "2 - I often need less sleep than usual.", v: 2 },
+              { l: "3 - I frequently need less sleep than usual.", v: 3 },
+              { l: "4 - I can go all day and all night without sleep and still not feel tired.", v: 4 }
+            ]
+          },
+          {
+            title: "Question 4: Talkativeness",
+            options: [
+              { l: "0 - I do not talk more than usual.", v: 0 },
+              { l: "1 - I occasionally talk more than usual.", v: 1 },
+              { l: "2 - I often talk more than usual.", v: 2 },
+              { l: "3 - I frequently talk more than usual.", v: 3 },
+              { l: "4 - I talk constantly and cannot be interrupted.", v: 4 }
+            ]
+          },
+          {
+            title: "Question 5: Activity Level",
+            options: [
+              { l: "0 - I have not been more active than usual.", v: 0 },
+              { l: "1 - I have occasionally been more active than usual.", v: 1 },
+              { l: "2 - I have often been more active than usual.", v: 2 },
+              { l: "3 - I have frequently been more active than usual.", v: 3 },
+              { l: "4 - I am constantly more active or on the go all the time.", v: 4 }
+            ]
+          }
+        ],
+        scoring: {
+          prorateMaxMissing: 1,
+          customInterpret: (score) => {
+            if (score >= 6) {
+              return { label: `Score: ${score} - High probability of Manic/Hypomanic condition (Warrants diagnostic workup)`, color: "text-red-700 bg-red-50 border-red-300" };
+            }
+            return { label: `Score: ${score} - Less likely to be associated with significant mania (Score ≤ 5)`, color: "text-emerald-700 bg-emerald-50 border-emerald-300" };
+          }
+        },
+        type: "discrete_group"
+      },
+      {
+        id: "phq15_somatic",
+        category: "Somatic",
+        title: "LEVEL 2 - Somatic Symptom - Adult (PHQ-15)",
+        subtitle: "15-item physical symptom severity scale",
+        timeframe: "Past 7 DAYS",
+        options: [
+          { label: "Not bothered at all (0)", value: 0 },
+          { label: "Bothered a little (1)", value: 1 },
+          { label: "Bothered a lot (2)", value: 2 }
+        ],
+        items: [
+          "1. Stomach pain",
+          "2. Back pain",
+          "3. Pain in your arms, legs, or joints (knees, hips, etc.)",
+          "4. Menstrual cramps or other problems with your periods (Women only)",
+          "5. Headaches",
+          "6. Chest pain",
+          "7. Dizziness",
+          "8. Fainting spells",
+          "9. Feeling your heart pound or race",
+          "10. Shortness of breath",
+          "11. Pain or problems during sexual intercourse",
+          "12. Constipation, loose bowels, or diarrhea",
+          "13. Nausea, gas, or indigestion",
+          "14. Feeling tired or having low energy",
+          "15. Trouble sleeping"
+        ],
+        scoring: {
+          prorateMaxMissing: 3,
+          cutoffs: [
+            { max: 4, label: "Minimal Somatic Severity (0-4)", color: "text-emerald-700 bg-emerald-50 border-emerald-300" },
+            { max: 9, label: "Low Somatic Severity (5-9)", color: "text-blue-700 bg-blue-50 border-blue-300" },
+            { max: 14, label: "Medium Somatic Severity (10-14)", color: "text-amber-700 bg-amber-50 border-amber-300" },
+            { max: 30, label: "High Somatic Severity (15-30)", color: "text-red-700 bg-red-50 border-red-300" }
+          ]
+        },
+        type: "standard_sum"
+      },
+      {
+        id: "foci_ocd",
+        category: "OCD / Repetitive",
+        title: "LEVEL 2 - Repetitive Thoughts and Behaviors (FOCI Part B)",
+        subtitle: "5-item severity of obsessions and compulsions",
+        timeframe: "Past 7 DAYS",
+        customQuestions: [
+          {
+            title: "1. Time occupied by thoughts/behaviors daily?",
+            options: [
+              { l: "0 - None", v: 0 },
+              { l: "1 - Mild (Less than 1 hr/day)", v: 1 },
+              { l: "2 - Moderate (1 to 3 hrs/day)", v: 2 },
+              { l: "3 - Severe (3 to 8 hrs/day)", v: 3 },
+              { l: "4 - Extreme (More than 8 hrs/day)", v: 4 }
+            ]
+          },
+          {
+            title: "2. Distress caused by thoughts/behaviors?",
+            options: [
+              { l: "0 - None", v: 0 },
+              { l: "1 - Mild (Slightly disturbing)", v: 1 },
+              { l: "2 - Moderate (Disturbing but manageable)", v: 2 },
+              { l: "3 - Severe (Very disturbing)", v: 3 },
+              { l: "4 - Extreme (Overwhelming distress)", v: 4 }
+            ]
+          },
+          {
+            title: "3. Control over thoughts/behaviors?",
+            options: [
+              { l: "0 - Complete control", v: 0 },
+              { l: "1 - Much control (Usually able to control)", v: 1 },
+              { l: "2 - Moderate control (Sometimes able to control)", v: 2 },
+              { l: "3 - Little control (Infrequently able to control)", v: 3 },
+              { l: "4 - No control (Unable to control)", v: 4 }
+            ]
+          },
+          {
+            title: "4. Avoidance behavior due to symptoms?",
+            options: [
+              { l: "0 - No avoidance", v: 0 },
+              { l: "1 - Mild (Occasional avoidance)", v: 1 },
+              { l: "2 - Moderate (Regularly avoid doing things)", v: 2 },
+              { l: "3 - Severe (Frequent and extensive avoidance)", v: 3 },
+              { l: "4 - Extreme (Nearly complete avoidance; house-bound)", v: 4 }
+            ]
+          },
+          {
+            title: "5. Interference with functioning (work, school, social)?",
+            options: [
+              { l: "0 - None", v: 0 },
+              { l: "1 - Mild (Slight interference)", v: 1 },
+              { l: "2 - Moderate (Definite interference, still manageable)", v: 2 },
+              { l: "3 - Severe (Substantial interference)", v: 3 },
+              { l: "4 - Extreme (Near-total interference; incapacitated)", v: 4 }
+            ]
+          }
+        ],
+        scoring: {
+          prorateMaxMissing: 1,
+          customInterpret: (score, avg) => {
+            const flag = score >= 8 ? " | ⚠️ Score ≥ 8 indicates detailed assessment for Obsessive-Compulsive Disorder is warranted." : "";
+            return { label: `Total Score: ${score} (Avg: ${avg.toFixed(2)}) ${flag}`, color: score >= 8 ? "text-red-700 bg-red-50 border-red-300" : "text-emerald-700 bg-emerald-50 border-emerald-300" };
+          }
+        },
+        type: "discrete_group"
+      },
+      {
+        id: "gad_sev",
+        category: "Anxiety",
+        title: "Severity Measure for Generalized Anxiety Disorder - Adult",
+        subtitle: "10-item GAD severity scale",
+        timeframe: "Past 7 DAYS",
+        options: [
+          { label: "Never (0)", value: 0 },
+          { label: "Occasionally (1)", value: 1 },
+          { label: "Half of the time (2)", value: 2 },
+          { label: "Most of the time (3)", value: 3 },
+          { label: "All of the time (4)", value: 4 }
+        ],
+        items: [
+          "1. Felt moments of sudden terror, fear, or fright",
+          "2. Felt anxious, worried, or nervous",
+          "3. Had thoughts of bad things happening (family tragedy, ill health, accidents)",
+          "4. Felt racing heart, sweaty, trouble breathing, faint, or shaky",
+          "5. Felt tense muscles, on edge, restless, or trouble relaxing/sleeping",
+          "6. Avoided, or did not approach/enter, situations about which I worry",
+          "7. Left situations early or participated only minimally due to worries",
+          "8. Spent lots of time making/putting off decisions, or preparing due to worries",
+          "9. Sought reassurance from others due to worries",
+          "10. Needed help to cope with anxiety (alcohol, meds, superstitious objects, people)"
+        ],
+        scoring: { prorateMaxMissing: 2 },
+        type: "five_level_avg"
+      },
+      {
+        id: "agora_sev",
+        category: "Anxiety",
+        title: "Severity Measure for Agoraphobia - Adult",
+        subtitle: "10-item Agoraphobia fear and avoidance scale",
+        timeframe: "Past 7 DAYS",
+        options: [
+          { label: "Never (0)", value: 0 },
+          { label: "Occasionally (1)", value: 1 },
+          { label: "Half of the time (2)", value: 2 },
+          { label: "Most of the time (3)", value: 3 },
+          { label: "All of the time (4)", value: 4 }
+        ],
+        items: [
+          "1. Felt moments of sudden terror, fear, or fright in these situations",
+          "2. Felt anxious, worried, or nervous about these situations",
+          "3. Had thoughts about panic attacks, physical sensations, or getting lost",
+          "4. Felt racing heart, sweaty, trouble breathing, faint, or shaky in situations",
+          "5. Felt tense muscles, on edge, restless, or had trouble relaxing",
+          "6. Avoided, or did not approach or enter, these situations",
+          "7. Moved away from situations, left early, or remained close to exits",
+          "8. Spent a lot of time preparing for, or procrastinating about, situations",
+          "9. Distracted myself to avoid thinking about these situations",
+          "10. Needed help to cope (alcohol, medication, superstitious objects, others)"
+        ],
+        scoring: { prorateMaxMissing: 2 },
+        type: "five_level_avg"
+      },
+      {
+        id: "panic_sev",
+        category: "Anxiety",
+        title: "Severity Measure for Panic Disorder - Adult",
+        subtitle: "10-item Panic attack frequency and apprehension scale",
+        timeframe: "Past 7 DAYS",
+        options: [
+          { label: "Never (0)", value: 0 },
+          { label: "Occasionally (1)", value: 1 },
+          { label: "Half of the time (2)", value: 2 },
+          { label: "Most of the time (3)", value: 3 },
+          { label: "All of the time (4)", value: 4 }
+        ],
+        items: [
+          "1. Felt moments of sudden terror, fear, or fright (out of blue / panic attack)",
+          "2. Felt anxious, worried, or nervous about having more panic attacks",
+          "3. Had thoughts of losing control, dying, going crazy because of panic",
+          "4. Felt racing heart, sweaty, trouble breathing, faint, or shaky",
+          "5. Felt tense muscles, on edge, restless, or had trouble relaxing/sleeping",
+          "6. Avoided, or did not enter, situations in which panic attacks might occur",
+          "7. Left situations early, or participated minimally, because of panic attacks",
+          "8. Spent a lot of time preparing for or putting off panic-prone situations",
+          "9. Distracted myself to avoid thinking about panic attacks",
+          "10. Needed help to cope with panic attacks (alcohol, meds, objects, people)"
+        ],
+        scoring: { prorateMaxMissing: 2 },
+        type: "five_level_avg"
+      },
+      {
+        id: "social_sev",
+        category: "Anxiety",
+        title: "Severity Measure for Social Anxiety Disorder (Social Phobia)",
+        subtitle: "10-item Social evaluative fear and avoidance scale",
+        timeframe: "Past 7 DAYS",
+        options: [
+          { label: "Never (0)", value: 0 },
+          { label: "Occasionally (1)", value: 1 },
+          { label: "Half of the time (2)", value: 2 },
+          { label: "Most of the time (3)", value: 3 },
+          { label: "All of the time (4)", value: 4 }
+        ],
+        items: [
+          "1. Felt moments of sudden terror, fear, or fright in social situations",
+          "2. Felt anxious, worried, or nervous about social situations",
+          "3. Had thoughts of being rejected, embarrassed, ridiculed, or offending others",
+          "4. Felt racing heart, sweaty, trouble breathing, faint, or shaky in social settings",
+          "5. Felt tense muscles, on edge, restless, or had trouble relaxing",
+          "6. Avoided, or did not approach or enter, social situations",
+          "7. Left social situations early or participated minimally (e.g., avoided eye contact)",
+          "8. Spent a lot of time preparing what to say or how to act",
+          "9. Distracted myself to avoid thinking about social situations",
+          "10. Needed help to cope with social situations (alcohol, meds, superstitious objects)"
+        ],
+        scoring: { prorateMaxMissing: 2 },
+        type: "five_level_avg"
+      },
+      {
+        id: "specific_phobia",
+        category: "Anxiety",
+        title: "Severity Measure for Specific Phobia - Adult",
+        subtitle: "10-item Phobic stimulus reactivity and avoidance scale",
+        timeframe: "Past 7 DAYS",
+        options: [
+          { label: "Never (0)", value: 0 },
+          { label: "Occasionally (1)", value: 1 },
+          { label: "Half of the time (2)", value: 2 },
+          { label: "Most of the time (3)", value: 3 },
+          { label: "All of the time (4)", value: 4 }
+        ],
+        items: [
+          "1. Felt moments of sudden terror, fear, or fright in these situations",
+          "2. Felt anxious, worried, or nervous about these situations",
+          "3. Had thoughts of being injured, overcome with fear, or bad things happening",
+          "4. Felt racing heart, sweaty, trouble breathing, faint, or shaky",
+          "5. Felt tense muscles, on edge, restless, or trouble relaxing",
+          "6. Avoided, or did not approach or enter, these situations",
+          "7. Moved away from these situations or left them early",
+          "8. Spent a lot of time preparing for or procrastinating about situations",
+          "9. Distracted myself to avoid thinking about these situations",
+          "10. Needed help to cope (alcohol, medications, superstitious objects, people)"
+        ],
+        scoring: { prorateMaxMissing: 2 },
+        type: "five_level_avg"
+      },
+      {
+        id: "separation_anx",
+        category: "Anxiety",
+        title: "Severity Measure for Separation Anxiety Disorder - Adult",
+        subtitle: "10-item Adult attachment & separation distress inventory",
+        timeframe: "Past 7 DAYS",
+        options: [
+          { label: "Never (0)", value: 0 },
+          { label: "Occasionally (1)", value: 1 },
+          { label: "Half of the time (2)", value: 2 },
+          { label: "Most of the time (3)", value: 3 },
+          { label: "All of the time (4)", value: 4 }
+        ],
+        items: [
+          "1. Felt moments of sudden terror, fear, or fright when separated",
+          "2. Felt anxious, worried, or nervous about being separated",
+          "3. Thoughts of bad things happening to loved ones or self when separated",
+          "4. Felt racing heart, sweaty, trouble breathing, faint, or shaky when separated",
+          "5. Felt tense muscles, on edge, restless, or trouble sleeping when separated",
+          "6. Avoided going places where I would be separated",
+          "7. When separated, left places early to go home",
+          "8. Spent a lot of time preparing for how to deal with separation",
+          "9. Distracted myself to avoid thinking about being separated",
+          "10. Needed help to cope with separation (alcohol, meds, superstitious objects)"
+        ],
+        scoring: { prorateMaxMissing: 2 },
+        type: "five_level_avg"
+      },
+      {
+        id: "des_b_dissoc",
+        category: "Dissociation",
+        title: "Severity of Dissociative Symptoms (DES-B Modified)",
+        subtitle: "8-item Brief Dissociative Experiences Scale",
+        timeframe: "Past 7 DAYS",
+        options: [
+          { label: "Not at all (0)", value: 0 },
+          { label: "Once or twice (1)", value: 1 },
+          { label: "Almost every day (2)", value: 2 },
+          { label: "About once a day (3)", value: 3 },
+          { label: "More than once a day (4)", value: 4 }
+        ],
+        items: [
+          "1. I find myself staring into space and thinking of nothing.",
+          "2. People, objects, or the world around me seem strange or unreal.",
+          "3. I find that I did things that I do not remember doing.",
+          "4. When I am alone, I talk out loud to myself.",
+          "5. I feel as though I were looking at the world through a fog (far away/unclear).",
+          "6. I am able to ignore pain.",
+          "7. I act so differently across situations that it's as if I were two different people.",
+          "8. I can do things very easily that would usually be hard for me."
+        ],
+        scoring: { prorateMaxMissing: 2 },
+        type: "five_level_avg"
+      },
+      {
+        id: "nsesss_acute_stress",
+        category: "Trauma & Stress",
+        title: "Severity of Acute Stress Symptoms (NSESSS - ASD)",
+        subtitle: "7-item Acute Stress Disorder symptom severity short scale",
+        timeframe: "Past 7 DAYS",
+        options: [
+          { label: "Not at all (0)", value: 0 },
+          { label: "A little bit (1)", value: 1 },
+          { label: "Moderately (2)", value: 2 },
+          { label: "Quite a bit (3)", value: 3 },
+          { label: "Extremely (4)", value: 4 }
+        ],
+        items: [
+          "1. Having 'flashbacks' (suddenly acting or feeling as if stressful event recurred)",
+          "2. Feeling very emotionally upset when reminded of the stressful experience",
+          "3. Feeling detached/distant from self, body, surroundings, or memories",
+          "4. Trying to avoid thoughts, feelings, or physical sensations of the event",
+          "5. Being 'super alert', on guard, or constantly on lookout for danger",
+          "6. Feeling jumpy or easily startled by unexpected noises",
+          "7. Being extremely irritable or angry (yelled, fought, destroyed things)"
+        ],
+        scoring: { prorateMaxMissing: 1 },
+        type: "five_level_avg"
+      },
+      {
+        id: "nsesss_ptsd",
+        category: "Trauma & Stress",
+        title: "Severity of Posttraumatic Stress Symptoms (NSESSS - PTSD)",
+        subtitle: "9-item PTSD symptom severity short scale",
+        timeframe: "Past 7 DAYS",
+        options: [
+          { label: "Not at all (0)", value: 0 },
+          { label: "A little bit (1)", value: 1 },
+          { label: "Moderately (2)", value: 2 },
+          { label: "Quite a bit (3)", value: 3 },
+          { label: "Extremely (4)", value: 4 }
+        ],
+        items: [
+          "1. Having 'flashbacks' (suddenly acting/feeling as if trauma was recurring)",
+          "2. Feeling very emotionally upset when reminded of the stressful experience",
+          "3. Trying to avoid thoughts, feelings, or sensations reminding you of event",
+          "4. Blaming self or non-perpetrators for what happened / survivor guilt",
+          "5. Having a persistent negative emotional state (fear, anger, guilt, shame, horror)",
+          "6. Losing interest in activities you used to enjoy before the trauma",
+          "7. Being 'super alert', on guard, or constantly on the lookout for danger",
+          "8. Feeling jumpy or easily startled when hearing unexpected noises",
+          "9. Being extremely irritable/angry (yelling, fighting, destroying things)"
+        ],
+        scoring: { prorateMaxMissing: 2 },
+        type: "five_level_avg"
+      },
+      {
+        id: "nida_substance",
+        category: "Substance Use",
+        title: "LEVEL 2 - Substance Use - Adult (NIDA-Modified ASSIST)",
+        subtitle: "10-item pure prescription misuse and illicit substance evaluation",
+        timeframe: "Past 2 WEEKS",
+        options: [
+          { label: "Not at all (0)", value: 0 },
+          { label: "1 or 2 days (1)", value: 1 },
+          { label: "Several days (2)", value: 2 },
+          { label: "More than half the days (3)", value: 3 },
+          { label: "Nearly every day (4)", value: 4 }
+        ],
+        items: [
+          "a. Painkillers (like Vicodin) on your own / unprescribed",
+          "b. Stimulants (like Ritalin, Adderall) on your own",
+          "c. Sedatives or tranquilizers (sleeping pills, Valium) on your own",
+          "d. Marijuana",
+          "e. Cocaine or crack",
+          "f. Club drugs (like ecstasy/MDMA)",
+          "g. Hallucinogens (like LSD)",
+          "h. Heroin",
+          "i. Inhalants or solvents (like glue)",
+          "j. Methamphetamine (like speed)"
+        ],
+        type: "substance_profile"
+      },
+      {
+        id: "pid5_bf",
+        category: "Personality",
+        title: "The Personality Inventory for DSM-5 - Brief Form (PID-5-BF) Adult",
+        subtitle: "25-item maladaptive trait domain assessment (5 items per domain)",
+        timeframe: "General Self-Description",
+        options: [
+          { label: "Very False / Often False (0)", value: 0 },
+          { label: "Sometimes / Somewhat False (1)", value: 1 },
+          { label: "Sometimes / Somewhat True (2)", value: 2 },
+          { label: "Very True / Often True (3)", value: 3 }
+        ],
+        domains: [
+          { name: "Negative Affect", items: [8, 9, 10, 11, 15] },
+          { name: "Detachment", items: [4, 13, 14, 16, 18] },
+          { name: "Antagonism", items: [17, 19, 20, 22, 25] },
+          { name: "Disinhibition", items: [1, 2, 3, 5, 6] },
+          { name: "Psychoticism", items: [7, 12, 21, 23, 24] }
+        ],
+        rawItems: [
+          "1. People would describe me as reckless.",
+          "2. I feel like I act totally on impulse.",
+          "3. Even though I know better, I can't stop making rash decisions.",
+          "4. I often feel like nothing I do really matters.",
+          "5. Others see me as irresponsible.",
+          "6. I'm not good at planning ahead.",
+          "7. My thoughts often don't make sense to others.",
+          "8. I worry about almost everything.",
+          "9. I get emotional easily, often for very little reason.",
+          "10. I fear being alone in life more than anything else.",
+          "11. I get stuck on one way of doing things, even when it's clear it won't work.",
+          "12. I have seen things that weren't really there.",
+          "13. I steer clear of romantic relationships.",
+          "14. I'm not interested in making friends.",
+          "15. I get irritated easily by all sorts of things.",
+          "16. I don't like to get too close to people.",
+          "17. It's no big deal if I hurt other peoples' feelings.",
+          "18. I rarely get enthusiastic about anything.",
+          "19. I crave attention.",
+          "20. I often have to deal with people who are less important than me.",
+          "21. I often have thoughts that make sense to me but that other people say are strange.",
+          "22. I use people to get what I want.",
+          "23. I often 'zone out' and then suddenly come to and realize time has passed.",
+          "24. Things around me often feel unreal, or more real than usual.",
+          "25. It is easy for me to take advantage of others."
+        ],
+        type: "pid5_brief"
+      },
+      {
+        id: "bdi_21",
+        category: "Depression",
+        title: "Beck's Depression Inventory (BDI)",
+        subtitle: "21-item classic self-rated depression severity inventory",
+        timeframe: "Past Week & Present",
+        items: [
+          { q: "1. Sadness", opts: ["0 - I do not feel sad.","1 - I feel sad","2 - I am sad all the time and I can't snap out of it.","3 - I am so sad and unhappy that I can't stand it."] },
+          { q: "2. Pessimism / Future", opts: ["0 - I am not particularly discouraged about the future.","1 - I feel discouraged about the future.","2 - I feel I have nothing to look forward to.","3 - I feel the future is hopeless and that things cannot improve."] },
+          { q: "3. Past Failure", opts: ["0 - I do not feel like a failure.","1 - I feel I have failed more than the average person.","2 - As I look back on my life, all I can see is a lot of failures.","3 - I feel I am a complete failure as a person."] },
+          { q: "4. Loss of Satisfaction", opts: ["0 - I get as much satisfaction out of things as I used to.","1 - I don't enjoy things the way I used to.","2 - I don't get real satisfaction out of anything anymore.","3 - I am dissatisfied or bored with everything."] },
+          { q: "5. Guilt Feelings", opts: ["0 - I don't feel particularly guilty","1 - I feel guilty a good part of the time.","2 - I feel quite guilty most of the time.","3 - I feel guilty all of the time."] },
+          { q: "6. Punishment Feelings", opts: ["0 - I don't feel I am being punished.","1 - I feel I may be punished.","2 - I expect to be punished.","3 - I feel I am being punished."] },
+          { q: "7. Self-Dislike", opts: ["0 - I don't feel disappointed in myself.","1 - I am disappointed in myself.","2 - I am disgusted with myself.","3 - I hate myself."] },
+          { q: "8. Self-Criticalness", opts: ["0 - I don't feel I am any worse than anybody else.","1 - I am critical of myself for my weaknesses or mistakes.","2 - I blame myself all the time for my faults.","3 - I blame myself for everything bad that happens."] },
+          { q: "9. Suicidal Thoughts", opts: ["0 - I don't have any thoughts of killing myself.","1 - I have thoughts of killing myself, but I would not carry them out.","2 - I would like to kill myself.","3 - I would kill myself if I had the chance."] },
+          { q: "10. Crying", opts: ["0 - I don't cry any more than usual.","1 - I cry more now than I used to.","2 - I cry all the time now.","3 - I used to be able to cry, but now I can't cry even though I want to."] },
+          { q: "11. Irritability", opts: ["0 - I am no more irritated by things than I ever was.","1 - I am slightly more irritated now than usual.","2 - I am quite annoyed or irritated a good deal of the time.","3 - I feel irritated all the time."] },
+          { q: "12. Social Withdrawal", opts: ["0 - I have not lost interest in other people.","1 - I am less interested in other people than I used to be.","2 - I have lost most of my interest in other people.","3 - I have lost all of my interest in other people."] },
+          { q: "13. Indecisiveness", opts: ["0 - I make decisions about as well as I ever could.","1 - I put off making decisions more than I used to.","2 - I have greater difficulty in making decisions more than I used to.","3 - I can't make decisions at all anymore."] },
+          { q: "14. Body Image Disturbance", opts: ["0 - I don't feel that I look any worse than I used to.","1 - I am worried that I am looking old or unattractive.","2 - I feel permanent changes in appearance make me look unattractive","3 - I believe that I look ugly."] },
+          { q: "15. Work Inhibition", opts: ["0 - I can work about as well as before.","1 - It takes an extra effort to get started at doing something.","2 - I have to push myself very hard to do anything.","3 - I can't do any work at all."] },
+          { q: "16. Sleep Disturbance", opts: ["0 - I can sleep as well as usual.","1 - I don't sleep as well as I used to.","2 - I wake up 1-2 hours earlier and find it hard to get back to sleep.","3 - I wake up several hours early and cannot get back to sleep."] },
+          { q: "17. Fatigability", opts: ["0 - I don't get more tired than usual.","1 - I get tired more easily than I used to.","2 - I get tired from doing almost anything.","3 - I am too tired to do anything."] },
+          { q: "18. Loss of Appetite", opts: ["0 - My appetite is no worse than usual.","1 - My appetite is not as good as it used to be.","2 - My appetite is much worse now.","3 - I have no appetite at all anymore."] },
+          { q: "19. Weight Loss", opts: ["0 - I haven't lost much weight, if any, lately.","1 - I have lost more than five pounds.","2 - I have lost more than ten pounds.","3 - I have lost more than fifteen pounds."] },
+          { q: "20. Somatic Preoccupation", opts: ["0 - I am no more worried about my health than usual.","1 - Worried about aches, pains, stomach, constipation.","2 - Very worried about physical problems; hard to think of other things.","3 - So worried about physical problems I cannot think of anything else."] },
+          { q: "21. Loss of Libido", opts: ["0 - No recent change in interest in sex.","1 - Less interested in sex than I used to be.","2 - Almost no interest in sex.","3 - Lost interest in sex completely."] }
+        ],
+        cutoffs: [
+          { max: 10, label: "Normal ups and downs (1-10)", color: "text-emerald-700 bg-emerald-50 border-emerald-300" },
+          { max: 16, label: "Mild mood disturbance (11-16)", color: "text-blue-700 bg-blue-50 border-blue-300" },
+          { max: 20, label: "Borderline clinical depression (17-20)", color: "text-amber-700 bg-amber-50 border-amber-300" },
+          { max: 30, label: "Moderate depression (21-30)", color: "text-orange-700 bg-orange-50 border-orange-300" },
+          { max: 40, label: "Severe depression (31-40)", color: "text-rose-700 bg-rose-50 border-rose-300" },
+          { max: 63, label: "Extreme depression (over 40)", color: "text-red-700 bg-red-50 border-red-300" }
+        ],
+        type: "bdi_scale"
+      },
+      {
+        id: "hdrs_hamd",
+        category: "Depression",
+        title: "Hamilton Depression Rating Scale (HDRS-17 / HAM-D)",
+        subtitle: "17-item clinician-administered melancholic & severity scale",
+        timeframe: "Past Week",
+        items: [
+          { q: "1. Depressed Mood (sadness, hopeless, helpless, worthless)", opts: ["0 - Absent","1 - Indicated only on questioning","2 - Spontaneously reported verbally","3 - Communicates non-verbally (facial expression, weeping)","4 - Reports virtually only these states"] },
+          { q: "2. Feelings of Guilt", opts: ["0 - Absent","1 - Self reproach, feels he/she let people down","2 - Ideas of guilt / rumination over past errors","3 - Present illness is a punishment / Delusions of guilt","4 - Accusatory/denunciatory auditory/visual hallucinations"] },
+          { q: "3. Suicide", opts: ["0 - Absent","1 - Feels life is not worth living","2 - Wishes he/she were dead or thoughts of death","3 - Ideas or gestures of suicide","4 - Attempts at suicide"] },
+          { q: "4. Insomnia: Early in the night", opts: ["0 - No difficulty falling asleep","1 - Occasional difficulty (> 0.5 hour)","2 - Nightly difficulty falling asleep"] },
+          { q: "5. Insomnia: Middle of the night", opts: ["0 - No difficulty","1 - Restless and disturbed during the night","2 - Waking during the night (getting out of bed)"] },
+          { q: "6. Insomnia: Early hours of the morning", opts: ["0 - No difficulty","1 - Waking early but goes back to sleep","2 - Unable to fall asleep again if out of bed"] },
+          { q: "7. Work and Activities", opts: ["0 - No difficulty","1 - Feelings of incapacity/fatigue related to work/hobbies","2 - Loss of interest in activity directly reported/indirect","3 - Decrease in actual time spent (< 3 hrs/day)","4 - Stopped working due to illness / no chores"] },
+          { q: "8. Retardation (slowness of thought & speech, motor)", opts: ["0 - Normal speech and thought","1 - Slight retardation during interview","2 - Obvious retardation during interview","3 - Interview difficult","4 - Complete stupor"] },
+          { q: "9. Agitation", opts: ["0 - None","1 - Fidgetiness","2 - Playing with hands, hair, etc.","3 - Moving about, can't sit still","4 - Hand wringing, nail biting, hair pulling"] },
+          { q: "10. Anxiety - Psychic", opts: ["0 - No difficulty","1 - Subjective tension and irritability","2 - Worrying about minor matters","3 - Apprehensive attitude in face or speech","4 - Fears expressed without questioning"] },
+          { q: "11. Anxiety - Somatic (GI, dry mouth, palpitation, sweat)", opts: ["0 - Absent","1 - Mild","2 - Moderate","3 - Severe","4 - Incapacitating"] },
+          { q: "12. Somatic Symptoms - Gastrointestinal", opts: ["0 - None","1 - Loss of appetite but eating without staff urging","2 - Difficulty eating without urging / requests laxatives"] },
+          { q: "13. General Somatic Symptoms", opts: ["0 - None","1 - Heaviness in limbs, back, head / loss of energy","2 - Any clear-cut symptom rates 2"] },
+          { q: "14. Genital Symptoms (loss of libido, menses)", opts: ["0 - Absent","1 - Mild","2 - Severe"] },
+          { q: "15. Hypochondriasis", opts: ["0 - Not present","1 - Self-absorption (bodily)","2 - Preoccupation with health","3 - Frequent complaints, requests for help","4 - Hypochondriacal delusions"] },
+          { q: "16. Loss of Weight (by report or weekly measurement)", opts: ["0 - No weight loss (< 1 lb/week)","1 - Probable loss (1-2 lbs/week)","2 - Definite loss (> 2 lbs/week)"] },
+          { q: "17. Insight", opts: ["0 - Acknowledges being depressed and ill","1 - Acknowledges illness but attributes to bad food/climate/virus","2 - Denies being ill at all"] }
+        ],
+        cutoffs: [
+          { max: 7, label: "Normal Range / Clinical Remission (0-7)", color: "text-emerald-700 bg-emerald-50 border-emerald-300" },
+          { max: 13, label: "Mild Depression (8-13)", color: "text-blue-700 bg-blue-50 border-blue-300" },
+          { max: 18, label: "Moderate Depression (14-18)", color: "text-amber-700 bg-amber-50 border-amber-300" },
+          { max: 22, label: "Severe Depression (19-22)", color: "text-orange-700 bg-orange-50 border-orange-300" },
+          { max: 53, label: "Very Severe Depression (≥ 23)", color: "text-red-700 bg-red-50 border-red-300" }
+        ],
+        type: "hdrs_scale"
+      },
+      {
+        id: "cfi_patient",
+        category: "Cultural Formulation",
+        title: "Cultural Formulation Interview (CFI) - Individual Version",
+        subtitle: "16-item qualitative semi-structured cultural assessment guide",
+        type: "interview_guide",
+        sections: [
+          {
+            title: "Cultural Definition of the Problem",
+            questions: [
+              { num: 1, guide: "Elicit individual's view of core problems. Use elicited terms for subsequent questions.", text: "What brings you here today? (Probe: People often understand problems in their own way. How would you describe your problem?)" },
+              { num: 2, guide: "Ask how individual frames problem for social network.", text: "Sometimes people have different ways of describing their problem to their family, friends, or community. How would you describe your problem to them?" },
+              { num: 3, guide: "Focus on aspects that matter most to patient.", text: "What troubles you most about your problem?" }
+            ]
+          },
+          {
+            title: "Cultural Perceptions of Cause, Context, and Support",
+            questions: [
+              { num: 4, guide: "Meaning and perceived etiology.", text: "Why do you think this is happening to you? What do you think are the causes of your [PROBLEM]?" },
+              { num: 5, guide: "Views of social network / community.", text: "What do others in your family, your friends, or others in your community think is causing your [PROBLEM]?" },
+              { num: 6, guide: "Supports and resilience.", text: "Are there any kinds of support that make your [PROBLEM] better, such as support from family, friends, or others?" },
+              { num: 7, guide: "Psychosocial stressors.", text: "Are there any kinds of stresses that make your [PROBLEM] worse, such as difficulties with money, or family problems?" }
+            ]
+          },
+          {
+            title: "Role of Cultural Identity",
+            questions: [
+              { num: 8, guide: "Salient elements of cultural identity.", text: "For you, what are the most important aspects of your background or identity?" },
+              { num: 9, guide: "Identity factors affecting problem.", text: "Are there any aspects of your background or identity that make a difference to your [PROBLEM]?" },
+              { num: 10, guide: "Identity-related challenges/discrimination.", text: "Are there any aspects of your background or identity that are causing other concerns or difficulties for you?" }
+            ]
+          },
+          {
+            title: "Cultural Factors Affecting Self-Coping & Past Help Seeking",
+            questions: [
+              { num: 11, guide: "Self-coping mechanisms.", text: "What have you done on your own to cope with your [PROBLEM]?" },
+              { num: 12, guide: "Past help seeking across healers/doctors.", text: "In the past, what kinds of treatment, help, advice, or healing have you sought for your [PROBLEM]? (Probe: What was most/not useful?)" },
+              { num: 13, guide: "Social & structural barriers to care.", text: "Has anything prevented you from getting the help you need (e.g., money, stigma, discrimination, language)?" }
+            ]
+          },
+          {
+            title: "Cultural Factors Affecting Current Help Seeking",
+            questions: [
+              { num: 14, guide: "Perceived needs and preferences.", text: "Now let's talk about the help you need. What kinds of help do you think would be most useful to you at this time?" },
+              { num: 15, guide: "Suggestions from social network.", text: "Are there other kinds of help that your family, friends, or other people have suggested would be helpful for you now?" },
+              { num: 16, guide: "Clinician-patient relationship & expectations.", text: "Sometimes doctors and patients misunderstand each other because of different backgrounds. Have you been concerned about this, and what can we do to provide you with the care you need?" }
+            ]
+          }
+        ]
+      },
+      {
+        id: "cfi_informant",
+        category: "Cultural Formulation",
+        title: "Cultural Formulation Interview (CFI) - Informant Version",
+        subtitle: "17-item qualitative cultural assessment from caregiver/informant perspective",
+        type: "interview_guide",
+        sections: [
+          {
+            title: "Relationship with Patient & Cultural Definition",
+            questions: [
+              { num: 1, guide: "Clarify relationship & frequency of contact.", text: "How would you describe your relationship to [INDIVIDUAL OR FAMILY]? (Probe: How often do you see [INDIVIDUAL]?)" },
+              { num: 2, guide: "Informant's view of core problem.", text: "What brings your family member/friend here today?" },
+              { num: 3, guide: "Informant's framing vs medical diagnosis.", text: "How would you describe [INDIVIDUAL'S] problem? How would you describe it to family, friends, or community?" },
+              { num: 4, guide: "Aspects that trouble informant most.", text: "What troubles you most about [INDIVIDUAL'S] problem?" }
+            ]
+          },
+          {
+            title: "Cultural Perceptions of Cause, Context, & Support",
+            questions: [
+              { num: 5, guide: "Perceived causes by informant.", text: "Why do you think this is happening to [INDIVIDUAL]? What do you think are the causes?" },
+              { num: 6, guide: "Views of broader social circle.", text: "What do others in family, friends, or community think is causing the problem?" },
+              { num: 7, guide: "Supports making condition better.", text: "Are there any kinds of supports that make his/her [PROBLEM] better?" },
+              { num: 8, guide: "Stresses making condition worse.", text: "Are there any kinds of stresses that make his/her [PROBLEM] worse?" }
+            ]
+          },
+          {
+            title: "Role of Cultural Identity",
+            questions: [
+              { num: 9, guide: "Informant perception of patient's identity.", text: "For you, what are the most important aspects of [INDIVIDUAL'S] background or identity?" },
+              { num: 10, guide: "Identity aspects impacting problem.", text: "Are there aspects of background/identity that make a difference to his/her problem?" },
+              { num: 11, guide: "Identity-related stressors/conflicts.", text: "Are there aspects of background/identity causing other difficulties for him/her?" }
+            ]
+          },
+          {
+            title: "Self-Coping, Past Help Seeking & Barriers",
+            questions: [
+              { num: 12, guide: "Patient's self-coping attempts.", text: "What has [INDIVIDUAL] done on his/her own to cope with [PROBLEM]?" },
+              { num: 13, guide: "Past treatments, healers, and advice.", text: "In the past, what kinds of treatment/help has [INDIVIDUAL] sought? What was useful/not useful?" },
+              { num: 14, guide: "Barriers experienced.", text: "Has anything prevented [INDIVIDUAL] from getting help (money, stigma, language, commitments)?" }
+            ]
+          },
+          {
+            title: "Current Help Seeking & Clinician-Patient Relationship",
+            questions: [
+              { num: 15, guide: "Help needed at present.", text: "What kinds of help would be most useful to him/her at this time?" },
+              { num: 16, guide: "Suggestions from social network.", text: "Are there other kinds of help family/friends suggested would be helpful?" },
+              { num: 17, guide: "Cross-cultural alignment & care expectations.", text: "Sometimes doctors and patients misunderstand each other due to backgrounds. Have you been concerned, and what can we do to provide the care needed?" }
+            ]
+          }
+        ]
+      },
+      {
+        id: "pid5_full_adult",
+        category: "Personality",
+        title: "The Personality Inventory for DSM-5 (PID-5) - Adult Self-Rated",
+        subtitle: "220-item comprehensive maladaptive personality trait model (25 facets & 5 domains)",
+        timeframe: "General Self-Description",
+        type: "pid5_full",
+        totalItems: 220,
+        reverseScored: [7, 30, 35, 58, 87, 90, 96, 97, 98, 131, 142, 155, 164, 177, 210, 215],
+        facets: [
+          { name: "Anhedonia", items: [1, 23, 26, 30, 124, 155, 157, 189], domain: "Detachment" },
+          { name: "Anxiousness", items: [79, 93, 95, 96, 109, 110, 130, 141, 174], domain: "Negative Affect" },
+          { name: "Attention Seeking", items: [14, 43, 74, 111, 113, 173, 191, 211], domain: "Antagonism" },
+          { name: "Callousness", items: [11, 13, 19, 54, 72, 73, 90, 153, 166, 183, 198, 200, 207, 208], domain: "Antagonism" },
+          { name: "Deceitfulness", items: [41, 53, 56, 76, 126, 134, 142, 206, 214, 218], domain: "Antagonism" },
+          { name: "Depressivity", items: [27, 61, 66, 81, 86, 104, 119, 148, 151, 163, 168, 169, 178, 212], domain: "Negative Affect" },
+          { name: "Distractibility", items: [6, 29, 47, 68, 88, 118, 132, 144, 199], domain: "Disinhibition" },
+          { name: "Eccentricity", items: [5, 21, 24, 25, 33, 52, 55, 70, 71, 152, 172, 185, 205], domain: "Psychoticism" },
+          { name: "Emotional Lability", items: [18, 62, 102, 122, 138, 165, 181], domain: "Negative Affect" },
+          { name: "Grandiosity", items: [40, 65, 114, 179, 187, 197], domain: "Antagonism" },
+          { name: "Hostility", items: [28, 32, 38, 85, 92, 116, 158, 170, 188, 216], domain: "Negative Affect" },
+          { name: "Impulsivity", items: [4, 16, 17, 22, 58, 204], domain: "Disinhibition" },
+          { name: "Intimacy Avoidance", items: [89, 97, 108, 120, 145, 203], domain: "Detachment" },
+          { name: "Irresponsibility", items: [31, 129, 156, 160, 171, 201, 210], domain: "Disinhibition" },
+          { name: "Manipulativeness", items: [107, 125, 162, 180, 219], domain: "Antagonism" },
+          { name: "Perceptual Dysregulation", items: [36, 37, 42, 44, 59, 77, 83, 154, 192, 193, 213, 217], domain: "Psychoticism" },
+          { name: "Perseveration", items: [46, 51, 60, 78, 80, 100, 121, 128, 137], domain: "Negative Affect" },
+          { name: "Restricted Affectivity", items: [8, 45, 84, 91, 101, 167, 184], domain: "Detachment" },
+          { name: "Rigid Perfectionism", items: [34, 49, 105, 115, 123, 135, 140, 176, 196, 220], domain: "Disinhibition" },
+          { name: "Risk Taking", items: [3, 7, 35, 39, 48, 67, 69, 87, 98, 112, 159, 164, 195, 215], domain: "Disinhibition" },
+          { name: "Separation Insecurity", items: [12, 50, 57, 64, 127, 149, 175], domain: "Negative Affect" },
+          { name: "Submissiveness", items: [9, 15, 63, 202], domain: "Negative Affect" },
+          { name: "Suspiciousness", items: [2, 103, 117, 131, 133, 177, 190], domain: "Detachment" },
+          { name: "Unusual Beliefs & Experiences", items: [94, 99, 106, 139, 143, 150, 194, 209], domain: "Psychoticism" },
+          { name: "Withdrawal", items: [10, 20, 75, 82, 136, 146, 147, 161, 182, 186], domain: "Detachment" }
+        ],
+        domainTriplet: {
+          "Negative Affect": ["Emotional Lability", "Anxiousness", "Separation Insecurity"],
+          "Detachment": ["Withdrawal", "Anhedonia", "Intimacy Avoidance"],
+          "Antagonism": ["Manipulativeness", "Deceitfulness", "Grandiosity"],
+          "Disinhibition": ["Irresponsibility", "Impulsivity", "Distractibility"],
+          "Psychoticism": ["Unusual Beliefs & Experiences", "Eccentricity", "Perceptual Dysregulation"]
+        }
+      },
+      {
+        id: "pid5_irf_adult",
+        category: "Personality",
+        title: "The Personality Inventory for DSM-5 - Informant Form (PID-5-IRF)",
+        subtitle: "218-item informant-rated adult personality trait model",
+        timeframe: "General Informant Perception",
+        type: "pid5_full",
+        totalItems: 218,
+        reverseScored: [7, 30, 35, 58, 87, 90, 96, 97, 98, 130, 141, 154, 163, 176, 208, 213],
+        facets: [
+          { name: "Anhedonia", items: [1, 23, 26, 30, 123, 154, 156, 187], domain: "Detachment" },
+          { name: "Anxiousness", items: [79, 93, 95, 108, 109, 129, 140, 173], domain: "Negative Affect" },
+          { name: "Attention Seeking", items: [14, 43, 74, 110, 112, 172, 189, 209], domain: "Antagonism" },
+          { name: "Callousness", items: [11, 13, 19, 54, 72, 73, 90, 152, 165, 181, 196, 198, 205, 206], domain: "Antagonism" },
+          { name: "Deceitfulness", items: [41, 53, 56, 76, 125, 133, 141, 204, 212, 216], domain: "Antagonism" },
+          { name: "Depressivity", items: [27, 61, 66, 81, 86, 103, 118, 147, 150, 162, 167, 168, 176, 210], domain: "Negative Affect" },
+          { name: "Distractibility", items: [6, 29, 47, 68, 88, 117, 131, 143, 197], domain: "Disinhibition" },
+          { name: "Eccentricity", items: [5, 21, 24, 25, 33, 52, 55, 70, 71, 151, 171, 183, 203], domain: "Psychoticism" },
+          { name: "Emotional Lability", items: [18, 62, 101, 121, 137, 164, 179], domain: "Negative Affect" },
+          { name: "Grandiosity", items: [40, 65, 113, 177, 185, 195], domain: "Antagonism" },
+          { name: "Hostility", items: [28, 32, 38, 85, 92, 115, 157, 169, 186, 214], domain: "Negative Affect" },
+          { name: "Impulsivity", items: [4, 16, 17, 22, 58, 202], domain: "Disinhibition" },
+          { name: "Intimacy Avoidance", items: [89, 96, 107, 119, 144, 201], domain: "Detachment" },
+          { name: "Irresponsibility", items: [31, 128, 155, 159, 170, 199, 208], domain: "Disinhibition" },
+          { name: "Manipulativeness", items: [106, 124, 161, 178, 217], domain: "Antagonism" },
+          { name: "Perceptual Dysregulation", items: [36, 37, 42, 44, 59, 77, 83, 153, 190, 191, 211, 215], domain: "Psychoticism" },
+          { name: "Perseveration", items: [46, 51, 60, 78, 80, 99, 120, 127, 136], domain: "Negative Affect" },
+          { name: "Restricted Affectivity", items: [8, 45, 84, 91, 100, 166, 182], domain: "Detachment" },
+          { name: "Rigid Perfectionism", items: [34, 49, 104, 114, 122, 134, 139, 175, 194, 218], domain: "Disinhibition" },
+          { name: "Risk Taking", items: [3, 7, 35, 39, 48, 67, 69, 87, 97, 111, 158, 163, 193, 213], domain: "Disinhibition" },
+          { name: "Separation Insecurity", items: [12, 50, 57, 64, 126, 148, 174], domain: "Negative Affect" },
+          { name: "Submissiveness", items: [9, 15, 63, 200], domain: "Negative Affect" },
+          { name: "Suspiciousness", items: [2, 102, 116, 130, 132, 188], domain: "Detachment" },
+          { name: "Unusual Beliefs & Experiences", items: [94, 98, 105, 138, 142, 149, 192, 207], domain: "Psychoticism" },
+          { name: "Withdrawal", items: [10, 20, 75, 82, 135, 145, 146, 160, 180, 184], domain: "Detachment" }
+        ],
+        domainTriplet: {
+          "Negative Affect": ["Emotional Lability", "Anxiousness", "Separation Insecurity"],
+          "Detachment": ["Withdrawal", "Anhedonia", "Intimacy Avoidance"],
+          "Antagonism": ["Manipulativeness", "Deceitfulness", "Grandiosity"],
+          "Disinhibition": ["Irresponsibility", "Impulsivity", "Distractibility"],
+          "Psychoticism": ["Unusual Beliefs & Experiences", "Eccentricity", "Perceptual Dysregulation"]
+        }
+      }
+    ];
+
+    let currentScaleIndex = 0;
+    let userAnswers = {};
+
+    // Initialization
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('evalDate').valueAsDate = new Date();
+      renderScaleNav();
+      loadScale(0);
+    });
+
+    function renderScaleNav(filter = '') {
+      const container = document.getElementById('scaleListContainer');
+      container.innerHTML = '';
+      const term = filter.toLowerCase();
+      
+      let matchCount = 0;
+      SCALES.forEach((scale, idx) => {
+        const matches = scale.title.toLowerCase().includes(term) ||
+                        scale.category.toLowerCase().includes(term) ||
+                        scale.subtitle.toLowerCase().includes(term);
+        if (matches) {
+          matchCount++;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `w-full text-left p-3 hover:bg-slate-100 transition flex items-center justify-between ${idx === currentScaleIndex ? 'bg-blue-50 border-l-4 border-blue-600 font-semibold' : ''}`;
+          btn.onclick = () => loadScale(idx);
+          btn.innerHTML = `
+            <div>
+              <span class="inline-block text-[10px] font-bold px-1.5 py-0.5 rounded uppercase tracking-wider ${getCategoryBadge(scale.category)} mb-1">${scale.category}</span>
+              <p class="text-xs text-slate-800 line-clamp-1 leading-tight">${scale.title}</p>
+            </div>
+            <i class="ph ph-caret-right text-slate-400 text-xs"></i>
+          `;
+          container.appendChild(btn);
+        }
+      });
+      document.getElementById('scaleCountBadge').textContent = matchCount;
+    }
+
+    function getCategoryBadge(cat) {
+      switch(cat) {
+        case 'Cross-Cutting': return 'bg-purple-100 text-purple-800';
+        case 'Depression': return 'bg-blue-100 text-blue-800';
+        case 'Anxiety': return 'bg-teal-100 text-teal-800';
+        case 'Mania / Bipolar': return 'bg-amber-100 text-amber-800';
+        case 'Personality': return 'bg-rose-100 text-rose-800';
+        case 'Cultural Formulation': return 'bg-indigo-100 text-indigo-800';
+        case 'Trauma & Stress': return 'bg-orange-100 text-orange-800';
+        default: return 'bg-slate-200 text-slate-700';
+      }
+    }
+
+    function filterScales() {
+      const q = document.getElementById('scaleSearch').value;
+      renderScaleNav(q);
+    }
+
+    function loadScale(index) {
+      currentScaleIndex = index;
+      userAnswers = {};
+      renderScaleNav(document.getElementById('scaleSearch').value);
+      
+      const scale = SCALES[index];
+      const container = document.getElementById('instrumentContainer');
+      
+      let html = `
+        <div class="border-b border-slate-200 pb-4 mb-6">
+          <div class="flex items-center space-x-2 mb-2">
+            <span class="text-xs font-bold px-2 py-0.5 rounded uppercase tracking-wider ${getCategoryBadge(scale.category)}">${scale.category}</span>
+            ${scale.timeframe ? `<span class="text-xs text-slate-500 font-medium"><i class="ph-bold ph-clock"></i> Reference: ${scale.timeframe}</span>` : ''}
+          </div>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">${scale.title}</h2>
+          <p class="text-sm text-slate-500 mt-1">${scale.subtitle}</p>
+        </div>
+      `;
+
+      // Render based on scale type
+      if (scale.type === 'domain_max') {
+        html += renderDomainMaxScale(scale);
+      } else if (scale.type === 'standard_sum' || scale.type === 'five_level_avg' || scale.type === 'promis') {
+        html += renderStandardScale(scale);
+      } else if (scale.type === 'promis_custom') {
+        html += renderPromisCustomScale(scale);
+      } else if (scale.type === 'discrete_group' || scale.type === 'bdi_scale' || scale.type === 'hdrs_scale') {
+        html += renderDiscreteGroupScale(scale);
+      } else if (scale.type === 'substance_profile') {
+        html += renderSubstanceProfileScale(scale);
+      } else if (scale.type === 'pid5_brief') {
+        html += renderPid5BriefScale(scale);
+      } else if (scale.type === 'interview_guide') {
+        html += renderInterviewGuide(scale);
+      } else if (scale.type === 'pid5_full') {
+        html += renderPid5FullPrompt(scale);
+      }
+
+      container.innerHTML = html;
+      updateCalculations();
+    }
+
+    // --- Renderers for Form Layouts ---
+
+    function renderStandardScale(scale) {
+      return `
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs sm:text-sm border border-slate-200 rounded-lg overflow-hidden">
+            <thead class="bg-slate-100 text-slate-700 font-bold border-b border-slate-200">
+              <tr>
+                <th class="p-3">Symptom Statement</th>
+                ${scale.options.map(o => `<th class="p-3 text-center w-20 sm:w-28">${o.label}</th>`).join('')}
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200">
+              ${scale.items.map((item, idx) => `
+                <tr class="hover:bg-slate-50 transition">
+                  <td class="p-3 font-medium text-slate-800">${item}</td>
+                  ${scale.options.map(opt => `
+                    <td class="p-3 text-center">
+                      <input type="radio" name="item_${idx}" value="${opt.value}" onchange="recordAnswer(${idx}, ${opt.value})" class="w-4 h-4 text-blue-600 focus:ring-blue-500 cursor-pointer" />
+                    </td>
+                  `).join('')}
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function renderPromisCustomScale(scale) {
+      return `
+        <div class="space-y-4">
+          ${scale.items.map((item, idx) => `
+            <div class="p-4 bg-slate-50 rounded-lg border border-slate-200 hover:border-slate-300 transition">
+              <p class="font-semibold text-sm text-slate-800 mb-3">${item.q}</p>
+              <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                ${item.opts.map(opt => `
+                  <label class="flex items-center space-x-2 p-2 bg-white rounded border border-slate-200 hover:bg-blue-50 cursor-pointer transition text-xs">
+                    <input type="radio" name="item_${idx}" value="${opt.v}" onchange="recordAnswer(${idx}, ${opt.v})" class="text-blue-600 focus:ring-blue-500" />
+                    <span>${opt.l}</span>
+                  </label>
+                `).join('')}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function renderDomainMaxScale(scale) {
+      return `
+        <div class="space-y-6">
+          ${scale.sections.map((sec, secIdx) => `
+            <div class="border border-slate-200 rounded-lg overflow-hidden">
+              <div class="bg-slate-100 px-4 py-2 border-b border-slate-200 flex justify-between items-center">
+                <span class="font-bold text-xs uppercase tracking-wider text-slate-700">${sec.domain}</span>
+                <span class="text-xs text-slate-500">Threshold: Score ≥ ${sec.threshold}</span>
+              </div>
+              <div class="divide-y divide-slate-100 p-2">
+                ${sec.items.map(item => `
+                  <div class="py-3 px-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50 rounded">
+                    <span class="text-sm font-medium text-slate-800 flex-1">${item.text}</span>
+                    <div class="flex items-center space-x-1 sm:space-x-2">
+                      ${scale.options.map(opt => `
+                        <label class="flex flex-col items-center justify-center p-1.5 bg-white border border-slate-200 hover:bg-blue-50 rounded cursor-pointer w-10 h-10 text-center transition">
+                          <input type="radio" name="${item.id}" value="${opt.value}" onchange="recordAnswer('${item.id}', ${opt.value})" class="w-3 h-3 text-blue-600" />
+                          <span class="text-[10px] text-slate-600 font-bold">${opt.value}</span>
+                        </label>
+                      `).join('')}
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function renderDiscreteGroupScale(scale) {
+      const qList = scale.customQuestions || scale.items;
+      return `
+        <div class="space-y-4">
+          ${qList.map((qObj, idx) => `
+            <div class="p-4 bg-slate-50 rounded-lg border border-slate-200">
+              <p class="font-bold text-sm text-slate-800 mb-3">${qObj.title || qObj.q}</p>
+              <div class="space-y-2">
+                ${(qObj.options || qObj.opts).map((opt, optIdx) => {
+                  const val = typeof opt === 'object' ? opt.v : optIdx;
+                  const label = typeof opt === 'object' ? opt.l : opt;
+                  return `
+                    <label class="flex items-start space-x-3 p-2 bg-white rounded border border-slate-200 hover:bg-blue-50 cursor-pointer transition text-xs sm:text-sm">
+                      <input type="radio" name="item_${idx}" value="${val}" onchange="recordAnswer(${idx}, ${val})" class="mt-0.5 text-blue-600 focus:ring-blue-500" />
+                      <span class="text-slate-700">${label}</span>
+                    </label>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function renderSubstanceProfileScale(scale) {
+      return `
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs sm:text-sm border border-slate-200 rounded-lg">
+            <thead class="bg-slate-100 text-slate-700 font-bold border-b border-slate-200">
+              <tr>
+                <th class="p-3">Substance Category</th>
+                ${scale.options.map(o => `<th class="p-3 text-center">${o.label}</th>`).join('')}
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200">
+              ${scale.items.map((item, idx) => `
+                <tr class="hover:bg-slate-50 transition">
+                  <td class="p-3 font-medium text-slate-800">${item}</td>
+                  ${scale.options.map(opt => `
+                    <td class="p-3 text-center">
+                      <input type="radio" name="sub_${idx}" value="${opt.value}" onchange="recordAnswer(${idx}, ${opt.value})" class="w-4 h-4 text-blue-600" />
+                    </td>
+                  `).join('')}
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function renderPid5BriefScale(scale) {
+      return `
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs sm:text-sm border border-slate-200 rounded-lg">
+            <thead class="bg-slate-100 text-slate-700 font-bold border-b border-slate-200">
+              <tr>
+                <th class="p-3">Item Statement</th>
+                ${scale.options.map(o => `<th class="p-3 text-center w-24">${o.label}</th>`).join('')}
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200">
+              ${scale.rawItems.map((item, idx) => `
+                <tr class="hover:bg-slate-50 transition">
+                  <td class="p-3 font-medium text-slate-800">${item}</td>
+                  ${scale.options.map(opt => `
+                    <td class="p-3 text-center">
+                      <input type="radio" name="pid_${idx+1}" value="${opt.value}" onchange="recordAnswer(${idx+1}, ${opt.value})" class="w-4 h-4 text-blue-600" />
+                    </td>
+                  `).join('')}
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function renderInterviewGuide(scale) {
+      return `
+        <div class="space-y-6">
+          <div class="p-4 bg-blue-50 border border-blue-200 rounded-lg text-xs text-blue-900 leading-relaxed">
+            <i class="ph-bold ph-info mr-1"></i> <strong>Clinician Instructions:</strong> The Cultural Formulation Interview is a qualitative, semi-structured protocol to elicit the individual's explanatory model, social network perspectives, stressors, supports, and treatment preferences. Document clinical notes for each domain below.
+          </div>
+          ${scale.sections.map(sec => `
+            <div class="border border-slate-200 rounded-xl p-5 space-y-4">
+              <h3 class="font-bold text-sm text-slate-900 border-b pb-2 uppercase tracking-wide text-blue-700">${sec.title}</h3>
+              ${sec.questions.map(q => `
+                <div class="space-y-2">
+                  <div class="flex items-baseline space-x-2">
+                    <span class="text-xs font-bold px-2 py-0.5 bg-slate-200 rounded text-slate-700">Q${q.num}</span>
+                    <p class="text-sm font-semibold text-slate-800">${q.text}</p>
+                  </div>
+                  <p class="text-xs italic text-slate-500 pl-8">Guide to Interviewer: ${q.guide}</p>
+                  <textarea id="cfi_note_${q.num}" placeholder="Record clinical observations and patient formulations here..." class="w-full text-sm p-3 bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none h-20 ml-0"></textarea>
+                </div>
+              `).join('')}
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function renderPid5FullPrompt(scale) {
+      return `
+        <div class="p-6 bg-slate-50 border border-slate-200 rounded-xl space-y-4">
+          <div class="flex items-center space-x-3 text-amber-700">
+            <i class="ph-bold ph-warning-circle text-2xl"></i>
+            <h3 class="font-bold text-base">Full ${scale.totalItems}-Item Maladaptive Personality Inventory</h3>
+          </div>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            This scale computes 25 distinct personality trait facets (with reverse-scoring on items ${scale.reverseScored.join(', ')}) combined into the 5 higher-order DSM-5 domains (Negative Affect, Detachment, Antagonism, Disinhibition, Psychoticism).
+          </p>
+          <div class="p-4 bg-white border border-slate-200 rounded-lg">
+            <p class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Fast Trait Matrix Calculator</p>
+            <p class="text-xs text-slate-500 mb-4">Paste item response comma-separated values (0 to 3) for all ${scale.totalItems} items, or input completed facet sums:</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              ${scale.facets.map(f => `
+                <div class="flex justify-between items-center p-2 bg-slate-50 rounded border border-slate-200">
+                  <span class="text-xs font-medium text-slate-700">${f.name} (${f.items.length} items)</span>
+                  <input type="number" min="0" max="${f.items.length * 3}" placeholder="Raw sum" id="facet_${f.name.replace(/\s+/g, '_')}" oninput="calcFullPid5('${scale.id}')" class="w-20 text-xs px-2 py-1 bg-white border border-slate-300 rounded text-center" />
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- Scoring & Interpretation Engine ---
+
+    function recordAnswer(key, val) {
+      userAnswers[key] = val;
+      updateCalculations();
+    }
+
+    function updateCalculations() {
+      const scale = SCALES[currentScaleIndex];
+      const panel = document.getElementById('resultsPanel');
+      
+      // Update print meta
+      document.getElementById('printInstrumentTitle').textContent = scale.title;
+      document.getElementById('printDate').textContent = document.getElementById('evalDate').value || new Date().toISOString().split('T')[0];
+      document.getElementById('printPt').textContent = document.getElementById('patientName').value || 'Unspecified';
+      document.getElementById('printClin').textContent = document.getElementById('clinicianName').value || 'Unspecified';
+
+      if (scale.type === 'interview_guide') {
+        panel.innerHTML = `
+          <div class="p-4 bg-slate-100 rounded-lg text-xs text-slate-600 flex justify-between items-center">
+            <span>Qualitative CFI Evaluation complete. Clinical formulations are saved in notes.</span>
+            <button onclick="window.print()" class="px-3 py-1 bg-blue-600 text-white rounded font-medium text-xs">Print CFI Summary</button>
+          </div>
+        `;
+        return;
+      }
+
+      if (scale.type === 'domain_max') {
+        let flaggedDomains = [];
+        let summaryHtml = '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-4">';
+        
+        scale.sections.forEach(sec => {
+          let maxVal = 0;
+          let answered = 0;
+          sec.items.forEach(it => {
+            if (userAnswers[it.id] !== undefined) {
+              answered++;
+              if (userAnswers[it.id] > maxVal) maxVal = userAnswers[it.id];
+            }
+          });
+
+          const isFlagged = maxVal >= sec.threshold;
+          if (isFlagged) flaggedDomains.push({ domain: sec.domain, max: maxVal });
+
+          summaryHtml += `
+            <div class="p-3 rounded-lg border ${isFlagged ? 'bg-amber-50 border-amber-300 text-amber-900' : 'bg-slate-50 border-slate-200 text-slate-700'}">
+              <div class="flex justify-between items-center">
+                <span class="text-xs font-bold">${sec.domain}</span>
+                <span class="text-xs px-2 py-0.5 rounded font-bold ${isFlagged ? 'bg-amber-200 text-amber-900' : 'bg-slate-200 text-slate-700'}">Max: ${maxVal}</span>
+              </div>
+              <p class="text-[11px] mt-1 ${isFlagged ? 'text-amber-800 font-semibold' : 'text-slate-500'}">
+                ${isFlagged ? '⚠️ Exceeds threshold → Administer Level 2 battery' : 'Below clinical threshold'}
+              </p>
+            </div>
+          `;
+        });
+        summaryHtml += '</div>';
+
+        panel.innerHTML = `
+          <h4 class="text-sm font-bold text-slate-800 uppercase tracking-wider mb-2">Cross-Cutting Domain Threshold Profile</h4>
+          <p class="text-xs text-slate-500">Domains with ratings meeting or exceeding thresholds (Mild ≥ 2; Suicidal/Psychosis/Substance ≥ 1) guide subsequent inquiry.</p>
+          ${summaryHtml}
+        `;
+        return;
+      }
+
+      if (scale.type === 'substance_profile') {
+        let positiveSubs = [];
+        scale.items.forEach((it, idx) => {
+          const v = userAnswers[idx];
+          if (v && v > 0) {
+            positiveSubs.push({ name: it, score: v });
+          }
+        });
+
+        panel.innerHTML = `
+          <h4 class="text-sm font-bold text-slate-800 uppercase tracking-wider mb-2">NIDA Substance Use Profile</h4>
+          <div class="p-4 rounded-lg border ${positiveSubs.length > 0 ? 'bg-red-50 border-red-300' : 'bg-emerald-50 border-emerald-300'}">
+            <p class="text-sm font-bold ${positiveSubs.length > 0 ? 'text-red-900' : 'text-emerald-900'}">
+              ${positiveSubs.length > 0 ? `⚠️ Active Substance Use Endorsed in ${positiveSubs.length} Category(ies)` : 'No active substance misuse reported in past 2 weeks.'}
+            </p>
+            ${positiveSubs.length > 0 ? `
+              <ul class="mt-2 text-xs space-y-1 text-red-800 list-disc pl-5">
+                ${positiveSubs.map(s => `<li><strong>${s.name}</strong> - Frequency Score: ${s.score}/4</li>`).join('')}
+              </ul>
+            ` : ''}
+          </div>
+        `;
+        return;
+      }
+
+      if (scale.type === 'pid5_brief') {
+        let domainScores = {};
+        scale.domains.forEach(d => {
+          let sum = 0;
+          let count = 0;
+          d.items.forEach(itNum => {
+            if (userAnswers[itNum] !== undefined) {
+              sum += userAnswers[itNum];
+              count++;
+            }
+          });
+          const avg = count > 0 ? (sum / count) : 0;
+          domainScores[d.name] = { sum, count, avg };
+        });
+
+        let cardHtml = '<div class="grid grid-cols-1 sm:grid-cols-5 gap-3 mt-4">';
+        Object.keys(domainScores).forEach(dName => {
+          const d = domainScores[dName];
+          cardHtml += `
+            <div class="p-3 bg-slate-50 border border-slate-200 rounded-lg text-center">
+              <span class="text-xs font-bold text-slate-700 block mb-1">${dName}</span>
+              <span class="text-xl font-extrabold text-blue-600">${d.avg.toFixed(2)}</span>
+              <span class="block text-[10px] text-slate-500 mt-1">Raw: ${d.sum}/15 (${d.count}/5 answered)</span>
+            </div>
+          `;
+        });
+        cardHtml += '</div>';
+
+        panel.innerHTML = `
+          <h4 class="text-sm font-bold text-slate-800 uppercase tracking-wider mb-1">PID-5 Brief Maladaptive Trait Average Domain Scores</h4>
+          <p class="text-xs text-slate-500">Domain averages range from 0.00 to 3.00 (Higher scores indicate greater personality trait dysfunction).</p>
+          ${cardHtml}
+        `;
+        return;
+      }
+
+      if (scale.type === 'promis' || scale.type === 'promis_custom') {
+        const totalItems = scale.items.length;
+        let sum = 0;
+        let answered = 0;
+        for (let i = 0; i < totalItems; i++) {
+          if (userAnswers[i] !== undefined) {
+            sum += userAnswers[i];
+            answered++;
+          }
+        }
+
+        const missing = totalItems - answered;
+        const missingPct = (missing / totalItems) * 100;
+
+        if (missingPct > 25) {
+          panel.innerHTML = `
+            <div class="p-4 bg-amber-50 border border-amber-300 rounded-lg text-xs text-amber-900">
+              <i class="ph-bold ph-warning mr-1"></i> More than 25% of items are unanswered (${missing}/${totalItems} missing). Score cannot be calculated per APA guidelines. Encourage completion of all items.
+            </div>
+          `;
+          return;
+        }
+
+        let finalRaw = sum;
+        let isProrated = false;
+        if (missing > 0) {
+          finalRaw = Math.round((sum * totalItems) / answered);
+          isProrated = true;
+        }
+
+        const tScore = scale.tTable[finalRaw] || 'N/A';
+        let severityClass = 'bg-emerald-50 border-emerald-300 text-emerald-900';
+        let severityLabel = 'None to Slight';
+
+        if (tScore >= 70.0) {
+          severityClass = 'bg-red-50 border-red-300 text-red-900';
+          severityLabel = 'Severe';
+        } else if (tScore >= 60.0) {
+          severityClass = 'bg-amber-50 border-amber-300 text-amber-900';
+          severityLabel = 'Moderate';
+        } else if (tScore >= 55.0) {
+          severityClass = 'bg-blue-50 border-blue-300 text-blue-900';
+          severityLabel = 'Mild';
+        }
+
+        panel.innerHTML = `
+          <div class="p-5 rounded-xl border ${severityClass} flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider">Clinical Severity: ${severityLabel}</span>
+              <h3 class="text-2xl font-extrabold mt-1">T-Score: ${tScore} <span class="text-sm font-normal text-slate-600">(Raw: ${finalRaw}${isProrated ? ' Prorated' : ''})</span></h3>
+              <p class="text-xs text-slate-500 mt-1">${answered} of ${totalItems} items completed${isProrated ? ` (Formula: (Raw ${sum} × ${totalItems}) / ${answered})` : ''}</p>
+            </div>
+            <div class="text-xs space-y-1 text-right sm:border-l sm:pl-4 border-slate-300">
+              <p>< 55.0: None-Slight</p>
+              <p>55.0 - 59.9: Mild</p>
+              <p>60.0 - 69.9: Moderate</p>
+              <p>≥ 70.0: Severe</p>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (scale.type === 'standard_sum' || scale.type === 'bdi_scale' || scale.type === 'hdrs_scale' || scale.type === 'discrete_group') {
+        const totalItems = scale.items ? scale.items.length : (scale.customQuestions ? scale.customQuestions.length : 0);
+        let sum = 0;
+        let answered = 0;
+        for (let i = 0; i < totalItems; i++) {
+          if (userAnswers[i] !== undefined) {
+            sum += userAnswers[i];
+            answered++;
+          }
+        }
+
+        const missing = totalItems - answered;
+        const maxMissing = (scale.scoring && scale.scoring.prorateMaxMissing !== undefined) ? scale.scoring.prorateMaxMissing : 2;
+
+        if (missing > maxMissing && missing > 0) {
+          panel.innerHTML = `
+            <div class="p-4 bg-amber-50 border border-amber-300 rounded-lg text-xs text-amber-900">
+              <i class="ph-bold ph-warning mr-1"></i> Missing ${missing} items. APA scoring permits at most ${maxMissing} missing items to prorate.
+            </div>
+          `;
+          return;
+        }
+
+        let finalRaw = sum;
+        let isProrated = false;
+        if (missing > 0) {
+          finalRaw = Math.round((sum * totalItems) / answered);
+          isProrated = true;
+        }
+
+        let interp = { label: `Total Score: ${finalRaw}`, color: 'bg-slate-50 border-slate-300 text-slate-800' };
+
+        if (scale.scoring && scale.scoring.customInterpret) {
+          interp = scale.scoring.customInterpret(finalRaw, (finalRaw / totalItems));
+        } else if (scale.cutoffs || (scale.scoring && scale.scoring.cutoffs)) {
+          const cutList = scale.cutoffs || scale.scoring.cutoffs;
+          for (let c of cutList) {
+            if (finalRaw <= c.max) {
+              interp = c;
+              break;
+            }
+          }
+        }
+
+        panel.innerHTML = `
+          <div class="p-5 rounded-xl border ${interp.color || interp.color} flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider">Clinical Interpretation</span>
+              <h3 class="text-xl sm:text-2xl font-extrabold mt-1">${interp.label}</h3>
+              <p class="text-xs text-slate-500 mt-1">${answered} of ${totalItems} items completed${isProrated ? ` (Prorated from partial raw ${sum})` : ''}</p>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (scale.type === 'five_level_avg') {
+        const totalItems = scale.items.length;
+        let sum = 0;
+        let answered = 0;
+        for (let i = 0; i < totalItems; i++) {
+          if (userAnswers[i] !== undefined) {
+            sum += userAnswers[i];
+            answered++;
+          }
+        }
+
+        const missing = totalItems - answered;
+        if (missing > 2) {
+          panel.innerHTML = `
+            <div class="p-4 bg-amber-50 border border-amber-300 rounded-lg text-xs text-amber-900">
+              <i class="ph-bold ph-warning mr-1"></i> More than 2 items unanswered (${missing} missing). Score cannot be calculated.
+            </div>
+          `;
+          return;
+        }
+
+        let finalRaw = sum;
+        let isProrated = false;
+        if (missing > 0) {
+          finalRaw = Math.round((sum * totalItems) / answered);
+          isProrated = true;
+        }
+
+        const avgScore = finalRaw / totalItems;
+        let sevText = 'None (0)';
+        let sevClass = 'bg-emerald-50 border-emerald-300 text-emerald-900';
+
+        if (avgScore >= 3.5) { sevText = 'Extreme (4)'; sevClass = 'bg-red-50 border-red-300 text-red-900'; }
+        else if (avgScore >= 2.5) { sevText = 'Severe (3)'; sevClass = 'bg-orange-50 border-orange-300 text-orange-900'; }
+        else if (avgScore >= 1.5) { sevText = 'Moderate (2)'; sevClass = 'bg-amber-50 border-amber-300 text-amber-900'; }
+        else if (avgScore >= 0.5) { sevText = 'Mild (1)'; sevClass = 'bg-blue-50 border-blue-300 text-blue-900'; }
+
+        panel.innerHTML = `
+          <div class="p-5 rounded-xl border ${sevClass} flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider">Severity Level: ${sevText}</span>
+              <h3 class="text-2xl font-extrabold mt-1">Average Score: ${avgScore.toFixed(2)} <span class="text-sm font-normal text-slate-600">(Raw Sum: ${finalRaw}${isProrated ? ' Prorated' : ''})</span></h3>
+              <p class="text-xs text-slate-500 mt-1">${answered} of ${totalItems} items completed (Scale 0.0 - 4.0)</p>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function calcFullPid5(scaleId) {
+      const scale = SCALES.find(s => s.id === scaleId);
+      const panel = document.getElementById('resultsPanel');
+      
+      let facetAverages = {};
+      scale.facets.forEach(f => {
+        const val = parseFloat(document.getElementById(`facet_${f.name.replace(/\s+/g, '_')}`).value) || 0;
+        facetAverages[f.name] = val / f.items.length;
+      });
+
+      let domainHtml = '<div class="grid grid-cols-1 sm:grid-cols-5 gap-3 mt-4">';
+      Object.keys(scale.domainTriplet).forEach(dName => {
+        const trip = scale.domainTriplet[dName];
+        const dAvg = (facetAverages[trip[0]] + facetAverages[trip[1]] + facetAverages[trip[2]]) / 3;
+        domainHtml += `
+          <div class="p-3 bg-slate-50 border border-slate-200 rounded-lg text-center">
+            <span class="text-xs font-bold text-slate-700 block mb-1">${dName}</span>
+            <span class="text-xl font-extrabold text-blue-600">${dAvg.toFixed(2)}</span>
+            <span class="block text-[10px] text-slate-500 mt-1">Triad: ${trip.join(', ')}</span>
+          </div>
+        `;
+      });
+      domainHtml += '</div>';
+
+      panel.innerHTML = `
+        <h4 class="text-sm font-bold text-slate-800 uppercase tracking-wider mb-1">5 Higher-Order Trait Domain Scores</h4>
+        <p class="text-xs text-slate-500">Calculated from the primary facet triplets per DSM-5 Section III Alternative Model for Personality Disorders.</p>
+        ${domainHtml}
+      `;
+    }
+
+    function resetCurrentForm() {
+      if (confirm('Are you sure you want to reset all responses for the active scale?')) {
+        loadScale(currentScaleIndex);
+      }
+    }
+  </script>
+</body>
+</html>
